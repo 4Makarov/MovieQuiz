@@ -1,7 +1,7 @@
 import UIKit
 
 final class MovieQuizViewController: UIViewController {
-    
+
     private struct QuizQuestion {
         let image: String
         let text: String
@@ -18,6 +18,12 @@ final class MovieQuizViewController: UIViewController {
       let title: String
       let text: String
       let buttonText: String
+    }
+    
+    private enum Constants {
+        static let cornerRadius: CGFloat = 20
+        static let borderWidth: CGFloat = 8
+        static let answerDelay: TimeInterval = 1
     }
     
     private var currentQuestionIndex = 0
@@ -71,36 +77,54 @@ final class MovieQuizViewController: UIViewController {
     @IBOutlet weak private var noButton: UIButton!
     @IBOutlet weak private var yesButton: UIButton!
     
-    @IBAction private func yesButtonClicked(_ sender: UIButton) {
-        let currentQuestion = questions[currentQuestionIndex]
-        let givenAnswer = true
-        noButton.isEnabled = false
-        yesButton.isEnabled = false
+    override func viewDidLoad() {
+        super.viewDidLoad()
         
-        showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
+        let firstQuestion = questions[self.currentQuestionIndex]
+        let viewModel = self.convert(model: firstQuestion)
+        show(quiz: viewModel)
+        
+        
+        imageView.layer.masksToBounds = true
+        imageView.layer.cornerRadius = Constants.cornerRadius
+        imageView.layer.borderWidth = Constants.borderWidth
+        imageView.layer.borderColor = UIColor.clear.cgColor
+        
+    }
+    
+    @IBAction private func yesButtonClicked(_ sender: UIButton) {
+        handleAnswer(true)
     }
     
     @IBAction private func noButtonClicked(_ sender: UIButton) {
+        handleAnswer(false)
+    }
+    
+    private func setButtonsEnabled(_ isEnabled: Bool) {
+        yesButton.isEnabled = isEnabled
+        noButton.isEnabled = isEnabled
+    }
+    
+    private func handleAnswer(_ givenAnswer: Bool) {
         let currentQuestion = questions[currentQuestionIndex]
-        let givenAnswer = false
-        noButton.isEnabled = false
-        yesButton.isEnabled = false
-        
-        showAnswerResult(isCorrect: givenAnswer == currentQuestion.correctAnswer)
+        let isCorrect = givenAnswer == currentQuestion.correctAnswer
+
+        setButtonsEnabled(false)
+        showAnswerResult(isCorrect: isCorrect)
     }
     
     private func showAnswerResult(isCorrect: Bool) {
         imageView.layer.masksToBounds = true
-        imageView.layer.borderWidth = 8
+        imageView.layer.borderWidth = Constants.borderWidth
         imageView.layer.borderColor = isCorrect ? UIColor.ypGreen.cgColor : UIColor.ypRed.cgColor
-        imageView.layer.cornerRadius = 20
+        imageView.layer.cornerRadius = Constants.cornerRadius
         if isCorrect {
             correctAnswers += 1
         }
         
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.showNextQuestionOrResults()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constants.answerDelay) { [weak self] in
+            self?.showNextQuestionOrResults()
         }
     }
     
@@ -158,93 +182,19 @@ final class MovieQuizViewController: UIViewController {
         imageView.image = step.image
         textLabel.text = step.question
         counterLabel.text = step.questionNumber
-        noButton.isEnabled = true
-        yesButton.isEnabled = true
+        imageView.layer.borderWidth = 0
+       setButtonsEnabled(true)
     }
     
-    
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        
-        currentQuestionIndex = 0
-        correctAnswers = 0
-        let firstQuestion = questions[self.currentQuestionIndex]
-        let viewModel = self.convert(model: firstQuestion)
-        show(quiz: viewModel)
-        super.viewDidLoad()
-        
+    private func setupUI() {
         imageView.layer.masksToBounds = true
         imageView.layer.cornerRadius = 20
-        imageView.layer.borderWidth = 8
-        imageView.layer.borderColor = UIColor.clear.cgColor
-        
     }
+    
+    
+    
 }
 
 
 
 
-
-/*
- Mock-данные
- 
- 
- Картинка: The Godfather
- Настоящий рейтинг: 9,2
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: The Dark Knight
- Настоящий рейтинг: 9
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: Kill Bill
- Настоящий рейтинг: 8,1
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: The Avengers
- Настоящий рейтинг: 8
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: Deadpool
- Настоящий рейтинг: 8
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: The Green Knight
- Настоящий рейтинг: 6,6
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: ДА
- 
- 
- Картинка: Old
- Настоящий рейтинг: 5,8
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: НЕТ
- 
- 
- Картинка: The Ice Age Adventures of Buck Wild
- Настоящий рейтинг: 4,3
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: НЕТ
- 
- 
- Картинка: Tesla
- Настоящий рейтинг: 5,1
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: НЕТ
- 
- 
- Картинка: Vivarium
- Настоящий рейтинг: 5,8
- Вопрос: Рейтинг этого фильма больше чем 6?
- Ответ: НЕТ
-*/
